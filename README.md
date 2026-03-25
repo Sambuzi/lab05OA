@@ -1,6 +1,8 @@
-
+# lab05OA
+## Panoramica
 Questa cartella contiene script e il dataset M3 mensile usati per esperimenti rapidi su serie temporali (previsioni ARIMA).
 
+## File Principali
 Contenuto della cartella
 - `M3C_monthly.CSV` — file CSV delle serie mensili M3 (separatore `;`, decimale `,`). Contiene molte serie; gli script ne estraggono una per le demo.
 - `FilRouge.csv` — dataset di esempio usato in script precedenti.
@@ -18,7 +20,7 @@ Contenuto della cartella
   - ottiene previsioni in-sample e forecast di 12 passi con intervalli diconfidenza,
   - disegna `train`, `in-sample`, `forecast` (con banda di confidenza) e `test`, e stampa i valori numerici delle previsioni.
 
-Dipendenze
+## Requisiti
 - Python 3.8+ consigliato
 - Pacchetti richiesti:
   - `pandas`
@@ -27,13 +29,13 @@ Dipendenze
   - `statsmodels` (usato da `main.py`)
   - `pmdarima` (usato da `main2.py`)
 
-Installazione (esempio):
+## Installazione (esempio):
 
 ```bash
 python -m pip install pandas numpy matplotlib statsmodels pmdarima
 ```
 
-Esecuzione
+## Esecuzione
 - Eseguire `main.py` (usa `statsmodels` ARIMA):
 
 ```bash
