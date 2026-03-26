@@ -30,6 +30,7 @@ if __name__ == "__main__":
     logdiff = logdata.diff() # logdiff transform
     # forecast, you can do better
     fore = model = ARIMA(logdiff, order=(1,1,1)).fit().forecast(steps=12) # ARIMA(1,1,0) forecast for 12 steps
+
     
     # Postprocessing, reconstruction (here very pythonic, otherwise plain loops)
     logdiff.iloc[0] = logdata.iloc[0] # set first series entry
