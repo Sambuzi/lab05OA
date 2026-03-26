@@ -6,7 +6,6 @@ from pandas.errors import ParserError
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.tools.sm_exceptions import ConvergenceWarning
 
-# follow arima.py style: log -> diff -> model on diff -> cumsum -> exp
 warnings.filterwarnings('ignore', category=ConvergenceWarning)
 try:
     df = pd.read_csv('M3C_monthly.CSV', sep=';', decimal=',', engine='python', on_bad_lines='warn', encoding='utf-8')
@@ -17,13 +16,8 @@ raw = df.iloc[490, 6:].values.astype(float)
 train, test = raw[:-12], raw[-12:]
 
 logdata = pd.Series(np.log(train)).reset_index(drop=True)
-
-
-
-
 series = pd.Series(train).reset_index(drop=True)
 
-# fit SARIMA directly on original series (no log)
 res = SARIMAX(series, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12),
               enforce_stationarity=False, enforce_invertibility=False).fit(disp=False, method='powell', maxiter=500)
 
