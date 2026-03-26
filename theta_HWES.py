@@ -40,7 +40,7 @@ def main():
         error_action='ignore',
         suppress_warnings=True,
         stepwise=True,
-    )  # stepwise=False full grid
+    )
 
     print(model.summary())
     morder = model.order  # p,d,q
@@ -144,7 +144,7 @@ def main():
     
 
 
-    plt.title('ARIMA forecast (train/test)')
+    plt.title('ARIMA forecast (train/test) + HWES & Theta comparison')
     plt.xlabel('time')
     plt.ylabel('sales')
     plt.legend()
