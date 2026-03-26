@@ -16,26 +16,33 @@ except ParserError:
 raw = df.iloc[490, 6:].values.astype(float)
 train, test = raw[:-12], raw[-12:]
 
-logdata = pd.Series(np.log(train))
-logdiff = logdata.diff()
+logdata = pd.Series(np.log(train)).reset_index(drop=True)
 
-# fit SARIMA on differenced log (dropna for fitting)
-model = SARIMAX(logdiff.dropna(), order=(1, 1, 1), seasonal_order=(1, 1, 1, 12),
-                enforce_stationarity=False, enforce_invertibility=False)
-res = model.fit(disp=False, method='powell', maxiter=500)
+
+
+
+series = pd.Series(train).reset_index(drop=True)
+
+# fit SARIMA directly on original series (no log)
+res = SARIMAX(series, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12),
+              enforce_stationarity=False, enforce_invertibility=False).fit(disp=False, method='powell', maxiter=500)
+
+fitted = res.predict(start=0, end=len(series) - 1)
 fore = res.forecast(steps=12)
 
-logdiff.iloc[0] = logdata.iloc[0]
-reclog = pd.concat([logdiff, pd.Series(fore, index=range(len(logdiff), len(logdiff) + len(fore)))])
-reclog = reclog.cumsum()
-rec = np.exp(reclog)
+print('SARIMA forecast for test period:')
+print(fore)
 
-#stampa i sarima forecast
-print("SARIMA forecast for test period:")
-print(rec[-12:].values)
+# build full reconstructed series (train fitted + forecast) aligned to raw
+rec_full = np.empty(len(raw))
+rec_full[:] = np.nan
+rec_full[:len(fitted)] = fitted.values
+rec_full[len(fitted):len(fitted) + len(fore)] = fore
+
+pd.DataFrame({'forecast': rec_full[-12:], 'test': test}).to_csv('sarima_forecast.csv', index=False)
 
 plt.plot(raw[:-12], label='train', linewidth=3)
-plt.plot(rec[:-12], label='prediction')
-plt.plot(range(len(raw) - 12, len(raw)), rec[-12:], label='forecast')
-plt.plot(range(len(raw) - 12, len(raw)), raw[-12:], label='test')
+plt.plot(rec_full[:len(fitted)], '--', label='prediction')
+plt.plot(range(len(raw) - 12, len(raw)), rec_full[-12:], 'x-', label='forecast')
+plt.plot(range(len(raw) - 12, len(raw)), raw[-12:], 'o-', label='test')
 plt.title('SARIMA'); plt.legend(); plt.show()
